@@ -1,0 +1,683 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>张水清 · 期待相遇</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            /* ===== 莫兰迪低饱和配色系统 ===== */
+            /* [颜色调试区域] 修改此处数值即可全局调色 */
+            cream: '#FAF7F4',      /* 主底色 - 柔和米白 */
+            cream2: '#F8F4EF',     /* 米白加深 */
+            hero1: '#F2EFEC',      /* Hero渐变浅色端 - 奶灰 */
+            hero2: '#F8F5F1',      /* Hero渐变中段 */
+            hero3: '#FCFAF7',      /* Hero渐变末端 */
+            mist: '#D5E0EB',       /* 浅雾蓝 - 运动卡 */
+            peach: '#F0DEDE',      /* 蜜桃粉 - 阅读卡 */
+            olive: '#DCE8D8',      /* 浅橄榄绿 - 美食卡 */
+            latte: '#F0E6D8',      /* 淡奶咖 - 影音卡 */
+            beansprout: '#F0E5E3', /* 浅豆沙 - 理想板块 */
+            footer: '#E4E8ED',     /* 浅灰蓝 - 页脚 */
+            dark: '#1D1D1F',       /* 深色文字 */
+            mid: '#6E6E73',        /* 中灰文字 */
+            soft: '#8E8E93',       /* 浅灰文字 */
+            cardBorder: 'rgba(0,0,0,0.05)',
+            glow: 'rgba(213,224,235,0.3)', /* 彩色发光 */
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* ===== 全局 ===== */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro SC", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: #FAF7F4; color: #1D1D1F;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width:6px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb { background:#c7c7cc; border-radius:3px; }
+
+    /* ===== 导航毛玻璃 ===== */
+    .navbar-glass {
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(250,247,244,0.72);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+    .navbar-glass.scrolled {
+      background: rgba(250,247,244,0.90);
+      box-shadow: 0 1px 16px rgba(0,0,0,0.04);
+    }
+    .nav-link { transition: color 0.3s ease; }
+    .nav-link:hover { color: #B8A9A0; }
+
+    /* ===== 页面淡入 ===== */
+    .page-fade { opacity:0; animation:pageFadeIn 0.9s ease 0.15s forwards; }
+    @keyframes pageFadeIn { to { opacity:1; } }
+
+    /* ===== Hero ===== */
+        .hero-bg { background: linear-gradient(175deg, #F2EFEC 0%, #F8F5F1 40%, #FCFAF7 75%, #FAF7F4 100%); }
+    /* ===== Hero 视频背景 ===== */
+    .hero-video-wrap {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-video-wrap video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .hero-video-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(250,247,244,0.65) 0%, rgba(250,247,244,0.45) 50%, rgba(250,247,244,0.75) 100%);
+      pointer-events: none;
+    }
+
+    /* ===== 滚动渐入 ===== */
+    .reveal {
+      opacity:0; transform:translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.22,1,0.36,1),
+                  transform 0.8s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    .reveal-scale {
+      opacity:0; transform:translateY(30px) scale(0.97);
+      transition: opacity 0.7s cubic-bezier(0.22,1,0.36,1),
+                  transform 0.7s cubic-bezier(0.22,1,0.36,1);
+    }
+    .reveal-scale.visible { opacity:1; transform:translateY(0) scale(1); }
+
+    .reveal-delay-1 { transition-delay:0.08s; }
+    .reveal-delay-2 { transition-delay:0.16s; }
+    .reveal-delay-3 { transition-delay:0.24s; }
+    .reveal-delay-4 { transition-delay:0.32s; }
+
+    /* ===== 卡片通用 ===== */
+    .card-lift {
+      transition: transform 0.5s cubic-bezier(0.22,1,0.36,1),
+                  box-shadow 0.5s cubic-bezier(0.22,1,0.36,1),
+                  background 0.4s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-8px) scale(1.01);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.06), 0 6px 18px rgba(0,0,0,0.03);
+    }
+
+    /* ===== 人像渐变占位 ===== */
+    .portrait-grad {
+      background: linear-gradient(145deg, #E2D9D1, #C9C0B8, #D5CDE0);
+      aspect-ratio: 3/4; max-width:360px;
+      border-radius: 22px;
+      display:flex; align-items:center; justify-content:center;
+      color:#8E8E93; font-size:0.95rem; letter-spacing:0.5px;
+    }
+
+    /* ===== 分割线 ===== */
+    .divider-subtle {
+      border:0; height:1px;
+      background: linear-gradient(90deg, transparent, rgba(0,0,0,0.05), transparent);
+    }
+
+    /* ===== 滚动箭头 ===== */
+    @keyframes bounce { 0%,100%{transform:translateY(0);opacity:0.4} 50%{transform:translateY(8px);opacity:1} }
+    .scroll-bounce { animation:bounce 2.4s ease-in-out infinite; }
+
+    /* ===== 装饰语录 ===== */
+    .quote-deco {
+      font-size: 0.75rem; letter-spacing: 3px;
+      color: rgba(110,110,115,0.25);
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    /* ===== 板块分割装饰 ===== */
+    .section-divider {
+      display: flex; align-items: center; justify-content: center;
+      gap: 16px; padding: 8px 0;
+    }
+    .section-divider::before,
+    .section-divider::after {
+      content: ''; flex: 1; max-width: 80px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(0,0,0,0.06), transparent);
+    }
+
+    /* ===== 卡片渐变描边 ===== */
+    .card-border-gradient {
+      position: relative;
+      background-clip: padding-box;
+      border: 1px solid transparent;
+    }
+    .card-border-gradient::before {
+      content: ''; position: absolute; inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(255,255,255,0.6), rgba(255,255,255,0.1), rgba(255,255,255,0.3));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* ===== 彩色磨砂圆点装饰 ===== */
+    .blob-1 {
+      position: absolute; width: 180px; height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(213,224,235,0.25), transparent 70%);
+      pointer-events: none;
+    }
+    .blob-2 {
+      position: absolute; width: 140px; height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(240,222,222,0.25), transparent 70%);
+      pointer-events: none;
+    }
+    .blob-3 {
+      position: absolute; width: 160px; height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(220,232,216,0.25), transparent 70%);
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .hero-title { font-size: 2.2rem !important; line-height: 1.15 !important; }
+    }
+  </style>
+</head>
+<body class="page-fade">
+
+  <!-- ==================== 导航栏 ==================== -->
+  <header id="navbar" class="navbar-glass fixed top-0 left-0 w-full z-50">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-14 sm:h-16 flex items-center justify-between">
+      <a href="#" class="text-sm sm:text-base font-semibold tracking-wide text-dark no-underline select-none">张水清 · 期待相遇</a>
+      <nav class="flex items-center gap-6 sm:gap-8">
+        <a href="#about" class="nav-link text-xs sm:text-sm font-medium text-mid no-underline">关于我</a>
+        <a href="#sparkle" class="nav-link text-xs sm:text-sm font-medium text-mid no-underline">闪光点</a>
+        <a href="#daily" class="nav-link text-xs sm:text-sm font-medium text-mid no-underline">日常</a>
+        <a href="#ideal" class="nav-link text-xs sm:text-sm font-medium text-mid no-underline">期待的你</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== HERO 首屏 (带视频背景) ==================== -->
+  <!-- 背景视频：bg-video.mp4 (替换为你的视频) + 柔色渐变蒙层 -->
+  <section class="hero-video-wrap hero-bg min-h-screen flex flex-col items-center justify-center px-6 text-center relative" style="padding-top:4rem;">
+    <!-- 背景视频：静音循环，object-fit:cover 自动适配 -->
+    <video autoplay muted loop playsinline poster="data:,">
+      <source src="bg-video.mp4" type="video/mp4" />
+    </video>
+    <!-- 蒙层：cream色渐变叠加，保证文字清晰可见 -->
+    <div class="hero-video-overlay"></div>
+    <div class="blob-1" style="top:8%;left:5%;"></div>
+    <div class="blob-2" style="bottom:20%;right:8%;"></div>
+    <div class="max-w-3xl mx-auto relative z-10">
+      <h1 class="hero-title text-5xl sm:text-6xl md:text-7xl font-bold text-dark tracking-tight leading-tight mb-5 select-none">
+        你好，我是张水清
+      </h1>
+      <p class="text-base sm:text-lg text-mid font-normal max-w-xl mx-auto leading-relaxed">
+        20 岁 ｜ 东北大学大二 ｜ 真诚等待一段双向奔赴的恋爱
+      </p>
+    </div>
+    <div class="absolute bottom-10 sm:bottom-14 z-10 scroll-bounce">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+    </div>
+  </section>
+
+  <!-- ==================== 板块分隔 · 暖心语录 1 ==================== -->
+  <div class="section-divider max-w-5xl mx-auto px-6 py-10 sm:py-14">
+    <span class="quote-deco text-xs tracking-[4px] select-none">✦ 关于我 ✦</span>
+  </div>
+
+  <!-- ==================== 关于我 ==================== -->
+  <section id="about" class="px-6 pb-20 sm:pb-28" style="background:#FAF7F4;">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl font-bold text-dark tracking-tight mb-4 text-center reveal">关于我</h2>
+      <div class="divider-subtle mb-3 max-w-[60px] mx-auto"></div>
+      <!-- 内嵌装饰短句 -->
+      <p class="text-center text-xs text-soft/50 tracking-[2px] mb-12 select-none">ありのままの自分を大切に</p>
+
+      <div class="flex flex-col md:flex-row items-start gap-12 md:gap-16">
+        <!-- 人像 - 渐变彩色背景占位 -->
+        <div class="reveal w-full md:w-5/12 flex justify-center md:justify-start">
+          <div class="portrait-grad w-full flex-col gap-3 shadow-lg shadow-[#E2D9D1]/30 border border-white/30">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity="0.45">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+            <span>可替换真人照片</span>
+          </div>
+        </div>
+        <!-- 文字 -->
+        <div class="reveal reveal-delay-1 w-full md:w-7/12 space-y-6">
+          <div>
+            <h3 class="text-base font-semibold text-dark mb-2">性格 · 待人</h3>
+            <p class="text-sm sm:text-base text-mid leading-8">
+              性格温柔细心，待人真诚而温和。情绪稳定是我最自然的底色 —— 不论面对什么状况，我都能先倾听、再思考，然后用最妥帖的方式去回应。朋友们说我让人感到安心，大概是因为我总在认真接住每一个人的情绪。
+            </p>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-dark mb-2">校园 · 日常</h3>
+            <p class="text-sm sm:text-base text-mid leading-8">
+              在东北大学的校园里，我的生活节奏简单而充实。白天认真上课、泡图书馆完成功课；傍晚去操场慢跑或打球，让大脑放空。偶尔和室友探店觅食，拍下生活中好看的角落。不熬夜、不沉溺游戏，作息规律得像个「老干部」。
+            </p>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-dark mb-2">学习 · 成长</h3>
+            <p class="text-sm sm:text-base text-mid leading-8">
+              工科专业，课业之余也在自学编程。但我从不用「忙碌」标榜自己 —— 学习是为了成为更好的人，而不是为了炫耀。相比功利地追逐，我更在意每一天是否比昨天进步了一点点。三观端正、有责任心，这就是我想成为的样子。
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 板块分隔 · 暖心语录 2 ==================== -->
+  <div class="section-divider max-w-5xl mx-auto px-6 py-10 sm:py-14">
+    <p class="text-sm sm:text-base text-mid/60 italic font-light max-w-lg text-center leading-7 reveal">
+      "温柔不是软弱，是见过世面后的选择"
+    </p>
+  </div>
+
+  <!-- ==================== 热爱与日常 (4色莫兰迪卡片) ==================== -->
+  <section id="hobbies" class="px-6 pb-20 sm:pb-28" style="background:#FAF7F4;">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl font-bold text-dark tracking-tight mb-4 text-center reveal">热爱与日常</h2>
+      <div class="divider-subtle mb-3 max-w-[60px] mx-auto"></div>
+      <p class="text-center text-xs text-soft/50 tracking-[2px] mb-12 select-none">日常の中に幸せが隠れている</p>
+
+      <!-- 卡片网格：错落圆角尺寸 -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <!-- 运动卡 - 浅雾蓝 mist (#D5E0EB) -->
+        <div class="reveal card-lift rounded-3xl p-6 sm:p-7 shadow-sm border border-white/40 flex flex-col" style="background:#D5E0EB;">
+          <div class="w-10 h-10 rounded-xl bg-white/50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="6" r="3"/><path d="M4 22c2-5 4-8 8-8s6 3 8 8"/><path d="M9 14l-1.5-3 4.5-1.5 4.5 1.5L15 14"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-dark mb-2">运动 · 元气</h3>
+          <p class="text-sm text-mid leading-7 mb-2">
+            每周固定慢跑、篮球和羽毛球，运动让我保持清爽匀称的身材和充沛的精力。球场上的大汗淋漓，是最好的解压方式。
+          </p>
+          <p class="text-sm text-mid/70 leading-7">
+            周末清晨我喜欢去操场跑上五公里，耳机里放着轻快的歌，看着太阳一点点升起来 —— 那种感觉，好像整个人都被刷新了一遍。
+          </p>
+        </div>
+
+        <!-- 阅读卡 - 蜜桃粉 peach (#F0DEDE) 加大圆角 -->
+        <div class="reveal reveal-delay-1 card-lift rounded-[28px] p-6 sm:p-7 shadow-sm border border-white/40 flex flex-col" style="background:#F0DEDE;">
+          <div class="w-10 h-10 rounded-xl bg-white/50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6h8a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4z"/><path d="M20 6h-8a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h8z"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-dark mb-2">阅读 · 静心</h3>
+          <p class="text-sm text-mid leading-7 mb-2">
+            喜欢文学散文和社科书籍，闲暇时间总爱泡在图书馆。在安静的午后，一壶温水、一本好书，就是最惬意的时光。
+          </p>
+          <p class="text-sm text-mid/70 leading-7">
+            最近在读川端康成的《雪国》，喜欢他笔下那种克制而深情的叙述。读书对我来说不是任务，是忙碌生活里的一场小小出逃。
+          </p>
+        </div>
+
+        <!-- 美食卡 - 浅橄榄绿 olive (#DCE8D8) 更圆润 -->
+        <div class="reveal reveal-delay-2 card-lift rounded-[32px] p-6 sm:p-7 shadow-sm border border-white/40 flex flex-col" style="background:#DCE8D8;">
+          <div class="w-10 h-10 rounded-xl bg-white/50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 6c0-1.5 2-4.5 2-4.5s2 3 2 4.5-1 3-2 3-2-1.5-2-3z"/><path d="M9 16v3a1.5 1.5 0 0 0 3 0v-3"/><path d="M6 10h12v1.5a6 6 0 0 1-12 0V10z"/><path d="M10.5 10V6"/><path d="M13.5 10V6"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-dark mb-2">美食 · 生活</h3>
+          <p class="text-sm text-mid leading-7 mb-2">
+            热衷探店寻找好吃的店，也喜欢用相机记录诱人的美食。偶尔在家尝试简单烘焙，做点小甜点是平凡日子里的仪式感。
+          </p>
+          <p class="text-sm text-mid/70 leading-7">
+            上周末试做了巴斯克芝士蛋糕，虽然卖相一般但味道居然还不错！我觉得食物是最好的社交语言，以后想给喜欢的人做早餐。
+          </p>
+        </div>
+
+        <!-- 影音卡 - 淡奶咖 latte (#F0E6D8) 圆角最大 -->
+        <div class="reveal reveal-delay-3 card-lift rounded-[2rem] p-6 sm:p-7 shadow-sm border border-white/40 flex flex-col" style="background:#F0E6D8;">
+          <div class="w-10 h-10 rounded-xl bg-white/50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#6E6E73" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 10v4l3-2z"/><path d="M15 10h3"/><path d="M15 14h3"/><path d="M6 10h2"/><path d="M6 14h2"/>
+            </svg>
+          </div>
+          <h3 class="text-base font-semibold text-dark mb-2">影音 · 治愈</h3>
+          <p class="text-sm text-mid leading-7 mb-2">
+            喜欢轻音乐和小众治愈系电影，会在周末傍晚戴上耳机散步。偶尔写点简单的代码，工科生的浪漫藏在逻辑里。
+          </p>
+          <p class="text-sm text-mid/70 leading-7">
+            歌单里最多的钢琴纯音乐，傍晚戴上耳机在校园里走一圈，看天色慢慢暗下来，什么烦恼都能放下。最近还迷上了是枝裕和的电影。
+          </p>
+        </div>
+      </div>
+
+      <!-- 附加优点条 - 磨砂彩色 -->
+      <div class="reveal mt-8 rounded-2xl p-5 sm:p-6 text-center border border-white/50 shadow-sm" style="background:rgba(213,224,235,0.25); backdrop-filter:blur(8px);">
+        <p class="text-sm sm:text-base text-mid leading-8">
+          <span class="font-medium text-dark">✨ 附加优点：</span>
+          作息规律 · 不抽烟少喝酒 · 无不良嗜好 · 动手能力强 · 主动照顾他人情绪 · 会拍照 · 会做简单的菜
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 板块分隔 · 暖心语录 3 ==================== -->
+  <div class="section-divider max-w-5xl mx-auto px-6 py-10 sm:py-14">
+    <p class="text-sm sm:text-base text-mid/60 italic font-light max-w-lg text-center leading-7 reveal">
+      "你身上的光，照亮了我也温暖了自己"
+    </p>
+  </div>
+
+  <!-- ==================== 新增：我的小闪光点 ==================== -->
+  <section id="sparkle" class="px-6 pb-20 sm:pb-28" style="background:#FAF7F4;">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl font-bold text-dark tracking-tight mb-4 text-center reveal">我的小闪光点</h2>
+      <div class="divider-subtle mb-3 max-w-[60px] mx-auto"></div>
+      <p class="text-center text-xs text-soft/50 tracking-[2px] mb-10 select-none">小さな輝きを集めて</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        <!-- 拍照 -->
+        <div class="reveal reveal-scale rounded-2xl p-5 text-center border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(213,224,235,0.4), rgba(213,224,235,0.15));">
+          <span class="text-2xl block mb-2">📸</span>
+          <span class="text-sm font-medium text-dark block mb-1">会拍照</span>
+          <span class="text-xs text-mid leading-6">喜欢用镜头记录日常，擅长发现好看的角度</span>
+        </div>
+        <!-- 做饭 -->
+        <div class="reveal reveal-delay-1 reveal-scale rounded-2xl p-5 text-center border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(240,222,222,0.4), rgba(240,222,222,0.15));">
+          <span class="text-2xl block mb-2">🍳</span>
+          <span class="text-sm font-medium text-dark block mb-1">会做饭</span>
+          <span class="text-xs text-mid leading-6">简单烘焙、家常菜都没问题，喜欢投喂在意的人</span>
+        </div>
+        <!-- 耐心倾听 -->
+        <div class="reveal reveal-delay-2 reveal-scale rounded-2xl p-5 text-center border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(220,232,216,0.4), rgba(220,232,216,0.15));">
+          <span class="text-2xl block mb-2">👂</span>
+          <span class="text-sm font-medium text-dark block mb-1">耐心倾听</span>
+          <span class="text-xs text-mid leading-6">不打断、不敷衍，认真听你说的每一句话</span>
+        </div>
+        <!-- 情绪稳定 -->
+        <div class="reveal reveal-delay-3 reveal-scale rounded-2xl p-5 text-center border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(240,230,216,0.4), rgba(240,230,216,0.15));">
+          <span class="text-2xl block mb-2">😌</span>
+          <span class="text-sm font-medium text-dark block mb-1">情绪稳定</span>
+          <span class="text-xs text-mid leading-6">不会把负面情绪发泄给身边的人，遇事先解决问题</span>
+        </div>
+        <!-- 作息健康 -->
+        <div class="reveal reveal-delay-1 reveal-scale rounded-2xl p-5 text-center border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(213,224,235,0.4), rgba(213,224,235,0.15));">
+          <span class="text-2xl block mb-2">🌙</span>
+          <span class="text-sm font-medium text-dark block mb-1">作息健康</span>
+          <span class="text-xs text-mid leading-6">早睡早起，不熬夜不赖床，生活很有规律</span>
+        </div>
+        <!-- 规划出行 -->
+        <div class="reveal reveal-delay-2 reveal-scale rounded-2xl p-5 text-center border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(240,222,222,0.4), rgba(240,222,222,0.15));">
+          <span class="text-2xl block mb-2">🗺️</span>
+          <span class="text-sm font-medium text-dark block mb-1">擅长规划</span>
+          <span class="text-xs text-mid leading-6">出行前会做好完整攻略，细心周到不让同行人操心</span>
+        </div>
+        <!-- 细心体贴 -->
+        <div class="reveal reveal-delay-3 reveal-scale rounded-2xl p-5 text-center border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(220,232,216,0.4), rgba(220,232,216,0.15));">
+          <span class="text-2xl block mb-2">💝</span>
+          <span class="text-sm font-medium text-dark block mb-1">细心体贴</span>
+          <span class="text-xs text-mid leading-6">会注意到小细节，记得你说过的话，用行动表达在意</span>
+        </div>
+        <!-- 责任心 -->
+        <div class="reveal reveal-delay-4 reveal-scale rounded-2xl p-5 text-center border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(240,230,216,0.4), rgba(240,230,216,0.15));">
+          <span class="text-2xl block mb-2">🤝</span>
+          <span class="text-sm font-medium text-dark block mb-1">有责任心</span>
+          <span class="text-xs text-mid leading-6">答应的事一定会做到，值得信赖和依靠</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 板块分隔 · 暖心语录 4 ==================== -->
+  <div class="section-divider max-w-5xl mx-auto px-6 py-10 sm:py-14">
+    <p class="text-sm sm:text-base text-mid/60 italic font-light max-w-lg text-center leading-7 reveal">
+      "最好的爱情，是两个人在一起比一个人时更美好"
+    </p>
+  </div>
+
+  <!-- ==================== 新增：和我在一起的日常 ==================== -->
+  <section id="daily" class="px-6 pb-20 sm:pb-28" style="background:#FAF7F4;">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl font-bold text-dark tracking-tight mb-4 text-center reveal">和我在一起的日常</h2>
+      <div class="divider-subtle mb-3 max-w-[60px] mx-auto"></div>
+      <p class="text-center text-xs text-soft/50 tracking-[2px] mb-10 select-none">君と過ごす日常が宝物</p>
+
+      <!-- 错落两栏布局 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+        <!-- 卡片1 -->
+        <div class="reveal rounded-[28px] p-6 sm:p-8 border border-white/40 shadow-sm" style="background:linear-gradient(135deg, rgba(213,224,235,0.2), rgba(255,255,255,0.5));">
+          <span class="text-2xl block mb-3">☀️</span>
+          <h3 class="text-base font-semibold text-dark mb-3">周末的慢时光</h3>
+          <p class="text-sm text-mid leading-7">
+            如果在一起了，我想和你一起度过周末早晨。我会提前起床做好简单早餐，可能是烤吐司配煎蛋，或者刚烤好的小饼干。然后叫醒你，一起坐在窗边慢慢吃，聊昨晚做了什么梦。
+          </p>
+          <p class="text-sm text-mid/70 leading-7 mt-2">
+            下午我们可以去附近的小店逛逛，或者找个安静的咖啡馆，我带本书看，你忙你的，偶尔抬头对视笑一笑。不需要特别的安排，只要在一起就很好。
+          </p>
+        </div>
+
+        <!-- 卡片2 -->
+        <div class="reveal reveal-delay-1 rounded-[24px] p-6 sm:p-8 border border-white/40 shadow-sm mt-0 md:mt-8" style="background:linear-gradient(135deg, rgba(240,222,222,0.2), rgba(255,255,255,0.5));">
+          <span class="text-2xl block mb-3">🌆</span>
+          <h3 class="text-base font-semibold text-dark mb-3">傍晚的散步</h3>
+          <p class="text-sm text-mid leading-7">
+            傍晚是我一天里最喜欢的时刻。我想牵着你的手在校园或公园里散步，看夕阳把天空染成橘粉色。我会跟你讲今天发生的趣事，也想知道你今天过得开不开心。
+          </p>
+          <p class="text-sm text-mid/70 leading-7 mt-2">
+            如果走累了，就在长椅上坐一会儿，我戴着一边耳机，分你另一边，一起听一首我们都喜欢的歌。安静地待在一起，什么也不说，也很舒服。
+          </p>
+        </div>
+
+        <!-- 卡片3 -->
+        <div class="reveal reveal-delay-2 rounded-[32px] p-6 sm:p-8 border border-white/40 shadow-sm -mt-0 md:-mt-6" style="background:linear-gradient(135deg, rgba(220,232,216,0.2), rgba(255,255,255,0.5));">
+          <span class="text-2xl block mb-3">🍜</span>
+          <h3 class="text-base font-semibold text-dark mb-3">一起探索美食</h3>
+          <p class="text-sm text-mid leading-7">
+            我会把我收藏已久的餐厅清单一个个带你去吃。从校门口的小吃摊到藏在巷子里的温暖小店，我想看你吃到好吃的东西时眼睛亮起来的样子。
+          </p>
+          <p class="text-sm text-mid/70 leading-7 mt-2">
+            天气冷的时候，我们可以在家一起煮火锅，我负责切菜你负责调蘸料。吃完饭一起收拾，窝在沙发上随便看点什么，这种平平淡淡的幸福是我最向往的。
+          </p>
+        </div>
+
+        <!-- 卡片4 -->
+        <div class="reveal reveal-delay-3 rounded-[26px] p-6 sm:p-8 border border-white/40 shadow-sm mt-0 md:mt-6" style="background:linear-gradient(135deg, rgba(240,230,216,0.2), rgba(255,255,255,0.5));">
+          <span class="text-2xl block mb-3">📝</span>
+          <h3 class="text-base font-semibold text-dark mb-3">小小的仪式感</h3>
+          <p class="text-sm text-mid leading-7">
+            我是一个注重仪式感的人，不是那种铺张的仪式，而是生活里的小心意。比如你随口提了一句想吃草莓，我第二天就买回来放在你桌上。
+          </p>
+          <p class="text-sm text-mid/70 leading-7 mt-2">
+            我会记得我们的纪念日，会在你压力大的时候给你写一张小卡片。我觉得爱不只是说出来的，更是藏在那些不经意的小事里的。如果你也珍惜这些小瞬间，那我们一定很合拍。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 板块分隔 · 暖心语录 5 ==================== -->
+  <div class="section-divider max-w-5xl mx-auto px-6 py-10 sm:py-14">
+    <p class="text-sm sm:text-base text-mid/60 italic font-light max-w-lg text-center leading-7 reveal">
+      "爱不是寻找完美的人，而是学会用温柔的眼光看待不完美的人"
+    </p>
+  </div>
+
+  <!-- ==================== 理想另一半 (浅豆沙柔色) ==================== -->
+  <!-- 底色：beansprout (#F0E5E3) -->
+  <section id="ideal" class="px-6 py-20 sm:py-28" style="background:#F0E5E3;">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-2xl sm:text-3xl font-bold text-dark tracking-tight mb-4 text-center reveal">期待的你</h2>
+      <div class="divider-subtle mb-3 max-w-[60px] mx-auto"></div>
+      <p class="text-center text-xs text-soft/50 tracking-[2px] mb-8 select-none">あなたに出会える日を楽しみにしています</p>
+
+      <!-- 三小段温和描述 -->
+      <div class="space-y-8 mb-12">
+        <!-- 相处氛围 -->
+        <div class="reveal bg-white/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-white/60">
+          <h3 class="text-base font-semibold text-dark mb-3 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[#F0DEDE] flex items-center justify-center text-xs">☀️</span>
+            相处氛围
+          </h3>
+          <p class="text-sm sm:text-base text-mid leading-8">
+            我希望我们在一起的时候是轻松自在的。不需要刻意找话题也不用小心翼翼，你可以做最真实的自己。想说话的时候我们聊到深夜，不想说话的时候各自安静也不会尴尬。我想要的，是那种"和你在一起不用费力气"的关系。
+          </p>
+        </div>
+        <!-- 三观契合 -->
+        <div class="reveal reveal-delay-1 bg-white/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-white/60">
+          <h3 class="text-base font-semibold text-dark mb-3 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[#DCE8D8] flex items-center justify-center text-xs">🌱</span>
+            三观与成长
+          </h3>
+          <p class="text-sm sm:text-base text-mid leading-8">
+            我不需要你有多优秀，但希望你对生活有热情，有自己的小爱好和小追求。两个人在一起最好的状态，不是谁依附谁，而是彼此支撑着成为更好的人。如果你也相信真诚比套路重要、努力比天赋可靠，那我们大概是一类人。
+          </p>
+        </div>
+        <!-- 小事共鸣 -->
+        <div class="reveal reveal-delay-2 bg-white/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-white/60">
+          <h3 class="text-base font-semibold text-dark mb-3 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-[#F0E6D8] flex items-center justify-center text-xs">💫</span>
+            小事里的共鸣
+          </h3>
+          <p class="text-sm sm:text-base text-mid leading-8">
+            我觉得恋爱的美好大多藏在细节里：一起在超市挑选零食、下雨天撑一把伞、半夜突然想出门吃宵夜、看到好笑的段子第一个想分享给你。如果你也愿意在这些小事里用心感受，那我们在一起的日子一定很温暖。年龄、身高、专业、地域都不重要，重要的是<strong class="text-dark font-medium">我们在一起舒心</strong>。
+          </p>
+        </div>
+      </div>
+
+      <!-- 三个温柔关键词 改磨砂彩色圆 -->
+      <div class="reveal reveal-delay-3 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto">
+        <div class="rounded-xl p-5 text-center border border-white/50" style="background:rgba(213,224,235,0.3); backdrop-filter:blur(6px);">
+          <span class="block text-sm font-semibold text-dark mb-1">💬 真诚沟通</span>
+          <span class="text-xs text-mid">愿意分享日常，不冷战不猜忌</span>
+        </div>
+        <div class="rounded-xl p-5 text-center border border-white/50" style="background:rgba(240,222,222,0.3); backdrop-filter:blur(6px);">
+          <span class="block text-sm font-semibold text-dark mb-1">🌱 三观契合</span>
+          <span class="text-xs text-mid">彼此尊重，共同成长</span>
+        </div>
+        <div class="rounded-xl p-5 text-center border border-white/50" style="background:rgba(220,232,216,0.3); backdrop-filter:blur(6px);">
+          <span class="block text-sm font-semibold text-dark mb-1">☀️ 相处舒适</span>
+          <span class="text-xs text-mid">在一起不用刻意，做自己就好</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 板块分隔 · 暖心语录 6 ==================== -->
+  <div class="section-divider max-w-5xl mx-auto px-6 py-10 sm:py-14">
+    <span class="quote-deco text-xs tracking-[4px] select-none">✦ 写给未来的你 ✦</span>
+  </div>
+
+  <!-- ==================== 底部走心寄语 ==================== -->
+  <section class="px-6 pb-16 sm:pb-24" style="background:#FAF7F4;">
+    <div class="max-w-2xl mx-auto text-center">
+      <p class="reveal text-lg sm:text-xl md:text-2xl font-medium text-dark tracking-tight leading-relaxed">
+        愿我们能遇见同频的彼此
+      </p>
+      <div class="divider-subtle max-w-[40px] mx-auto mt-6 mb-6"></div>
+
+      <!-- 新增走心长文 -->
+      <div class="reveal reveal-delay-1 text-left text-sm sm:text-base text-mid leading-8 space-y-5 max-w-xl mx-auto">
+        <p>
+          写这个页面的时候，我想了很多。在这个快节奏的时代，大家习惯了滑一滑就划走一段关系，好像感情也可以像点外卖一样快速解决。但我不想要那样。
+        </p>
+        <p>
+          我想要的是——我们愿意花时间去了解彼此，愿意在日常的琐碎里一起创造快乐，愿意在对方脆弱的时候成为那个可以依靠的人。感情不是一场竞赛，不需要比谁更酷、更不在乎。真诚从来不丢人。
+        </p>
+        <p>
+          如果你读到了这里，说明你也是一个愿意耐心对待感情的人。那我想对你说一句：谢谢你愿意慢下来。不管我们有没有缘分走到一起，我都相信，认真对待感情的人一定会遇到同样认真的人。希望那个人，就是你。
+        </p>
+      </div>
+
+      <div class="divider-subtle max-w-[40px] mx-auto mt-8 mb-8"></div>
+
+      <p class="reveal reveal-delay-2 text-xs sm:text-sm text-soft leading-7 max-w-md mx-auto">
+        如果你愿意认识我，不妨给我发一封邮件<br />
+        让我们从一次轻松的聊天开始
+      </p>
+      <div class="reveal reveal-delay-3 mt-6">
+        <a href="mailto:zhangshuiqing@example.com"
+           class="inline-block px-6 py-2.5 text-sm font-medium text-white rounded-full transition-all duration-300 no-underline"
+           style="background:#1D1D1F;"
+           onmouseover="this.style.background='#3A3A3C'"
+           onmouseout="this.style.background='#1D1D1F'">
+          发邮件认识我 →
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 页脚 (浅灰蓝) ==================== -->
+  <!-- 底色：footer (#E4E8ED) -->
+  <footer class="py-8 px-6" style="background:#E4E8ED;">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-soft">
+      <p>© 2026 张水清 · 个人页面</p>
+      <p class="text-center leading-6">用心等待，真诚相遇<br class="sm:hidden"/> ありがとう</p>
+    </div>
+  </footer>
+
+  <!-- ==================== JavaScript ==================== -->
+  <script>
+    (function() {
+      'use strict';
+
+      // 1. 导航栏滚动毛玻璃
+      const navbar = document.getElementById('navbar');
+      const handleNavScroll = () => {
+        if (window.scrollY > 20) navbar.classList.add('scrolled');
+        else navbar.classList.remove('scrolled');
+      };
+      window.addEventListener('scroll', handleNavScroll, { passive: true });
+      handleNavScroll();
+
+      // 2. 滚动渐入 + 缩放动画 (IntersectionObserver)
+      const revealEls = document.querySelectorAll('.reveal, .reveal-scale');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.06, rootMargin: '0px 0px -50px 0px' });
+        revealEls.forEach(el => observer.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add('visible'));
+      }
+
+      // 3. 平滑锚点滚动
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          const target = document.querySelector(targetId);
+          if (target) {
+            e.preventDefault();
+            const top = target.getBoundingClientRect().top + window.scrollY - navbar.offsetHeight;
+            window.scrollTo({ top, behavior: 'smooth' });
+          }
+        });
+      });
+
+    })();
+  </script>
+
+</body>
+</html>
+
