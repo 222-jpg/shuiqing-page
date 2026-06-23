@@ -1,0 +1,7 @@
+﻿node_modules
+.pnpm
+pnpm-lock.yaml
+pnpm-workspace.yaml
+package.json
+*.local
+.DS_Store
